@@ -1,0 +1,107 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: eattime_postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-EatTime}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-5636}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-EatTime}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: eattime_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  grpc_service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eattime_grpc
+    command: ["python", "-m", "app.grpc_service.server"]
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-5636}@postgres:5432/${POSTGRES_DB:-EatTime}
+      GRPC_HOST: 0.0.0.0
+      GRPC_PORT: "50051"
+    expose:
+      - "50051"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  api_service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eattime_api
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-5636}@postgres:5432/${POSTGRES_DB:-EatTime}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
+      GRPC_HOST: grpc_service
+      GRPC_PORT: "50051"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      grpc_service:
+        condition: service_started
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  notification_service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eattime_notification
+    command: ["python", "notification_service.py"]
+    environment:
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/
+      WS_HOST: 0.0.0.0
+      WS_PORT: "8765"
+    ports:
+      - "8765:8765"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  app-network:
+    driver: bridge

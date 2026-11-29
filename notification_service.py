@@ -1,14 +1,19 @@
 # notification_service.py
 import asyncio
-import json
+import os
 import pickle
 import aio_pika
 import websockets
 
+RABBITMQ_URL = os.getenv("RABBITMQ_URL", "amqp://guest:guest@localhost/")
+WS_HOST = os.getenv("WS_HOST", "0.0.0.0")
+WS_PORT = int(os.getenv("WS_PORT", "8765"))
+
 connected_clients = set()
+
+
 async def websocket_handler(websocket):
     print(f"[WS] Клиент подключился: {websocket.remote_address}")
-   # print(f" {websocket.__dict__}")
     connected_clients.add(websocket)
     try:
         async for message in websocket:
@@ -20,9 +25,8 @@ async def websocket_handler(websocket):
         print(f"[WS] Клиент отключился: {websocket.remote_address}")
 
 
-
 async def rabbitmq_listener():
-    connection = await aio_pika.connect("amqp://guest:guest@localhost/")
+    connection = await aio_pika.connect(RABBITMQ_URL)
     channel = await connection.channel()
     queue = await channel.declare_queue("notifications", durable=True)
 
@@ -36,13 +40,13 @@ async def rabbitmq_listener():
 
                 if connected_clients:
                     text = f"Уведомление: {body['event']} (ID брони: {body['data']['booking_id']})"
-                    for client in connected_clients:
+                    for client in list(connected_clients):
                         await client.send(text)
 
 
 async def main():
-    ws_server = await websockets.serve(websocket_handler, "localhost", 8765)
-    print(" Notification Service запущен на ws://localhost:8765")
+    ws_server = await websockets.serve(websocket_handler, WS_HOST, WS_PORT)
+    print(f"Notification Service запущен на ws://{WS_HOST}:{WS_PORT}")
     await rabbitmq_listener()
     await ws_server.wait_closed()
 

@@ -1,12 +1,18 @@
 # app/grpc_client/client.py
+import os
 import grpc
 from datetime import datetime
 
 from app.grpc_service.generated import slots_pb2
 from app.grpc_service.generated import slots_pb2_grpc
 
+GRPC_HOST = os.getenv("GRPC_HOST", "localhost")
+GRPC_PORT = os.getenv("GRPC_PORT", "50051")
+
+
 def get_alternatives_via_grpc(restaurant_id: int, start: datetime, end: datetime, guests: int) -> list:
-    with grpc.insecure_channel('localhost:50051') as channel:
+    target = f"{GRPC_HOST}:{GRPC_PORT}"
+    with grpc.insecure_channel(target) as channel:
         stub = slots_pb2_grpc.SlotFinderStub(channel)
 
         request = slots_pb2.FindSlotsRequest(
