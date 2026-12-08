@@ -1,7 +1,7 @@
 from typing import Optional, List
 from datetime import datetime
 
-from app.models import Booking, BookingStatus
+from shared.models import Booking, BookingStatus
 from app.repositories.booking import BookingRepository
 from app.schemas.booking import BookingCreate
 

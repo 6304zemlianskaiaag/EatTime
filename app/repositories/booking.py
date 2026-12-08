@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.models import Booking, BookingStatus
+from shared.models import Booking, BookingStatus
 from app.schemas.booking import BookingCreate
 
 

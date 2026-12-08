@@ -1,9 +1,13 @@
-# .dockerignore
-venv/
-.git/
-.idea/
-__pycache__/
-*.pyc
-*.pyo
-*.log
+.git
+.venv
+venv
+**/__pycache__
+**/*.pyc
 .env
+.env.*
+*.zip
+*.log
+*.sql
+*.dump
+.idea
+.pytest_cache

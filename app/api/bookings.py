@@ -1,5 +1,6 @@
 # app/api/bookings.py
 # HTTP-роутер для бронирований
+import grpc
 from app.rabbit import publish_event
 from app.grpc_client.client import get_alternatives_via_grpc
 from fastapi import APIRouter, Depends, HTTPException
@@ -9,7 +10,7 @@ from datetime import datetime
 from app.dependencies import get_booking_service, get_current_user
 from app.services.booking import BookingService
 from app.schemas.booking import BookingCreate, BookingRead, BookingStatusUpdate
-from app.models import User
+from shared.models import User
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
 
@@ -46,7 +47,12 @@ def find_alternatives(
     end: datetime,
     guests: int,
 ):
-    slots = get_alternatives_via_grpc(restaurant_id, start, end, guests)
+    if end <= start or guests <= 0:
+        raise HTTPException(status_code=400, detail="Некорректный интервал или число гостей")
+    try:
+        slots = get_alternatives_via_grpc(restaurant_id, start, end, guests)
+    except grpc.RpcError as exc:
+        raise HTTPException(status_code=502, detail="gRPC-сервис недоступен или вернул ошибку") from exc
 
     return {"count": len(slots), "slots": slots}
 

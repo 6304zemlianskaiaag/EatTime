@@ -3,8 +3,8 @@ import os
 import grpc
 from datetime import datetime
 
-from app.grpc_service.generated import slots_pb2
-from app.grpc_service.generated import slots_pb2_grpc
+from shared.proto import slots_pb2
+from shared.proto import slots_pb2_grpc
 
 GRPC_HOST = os.getenv("GRPC_HOST", "localhost")
 GRPC_PORT = os.getenv("GRPC_PORT", "50051")
@@ -23,8 +23,7 @@ def get_alternatives_via_grpc(restaurant_id: int, start: datetime, end: datetime
         )
 
         try:
-            response_stream = stub.FindAlternativeSlots(request, timeout=5.0)
-            print(type(response_stream))
+            response_stream = stub.FindAlternativeSlots(request, timeout=10.0)
             result = []
             for s in response_stream:
                 dict_slot = {
@@ -36,9 +35,8 @@ def get_alternatives_via_grpc(restaurant_id: int, start: datetime, end: datetime
                 }
 
                 result.append(dict_slot)
-                type(response_stream)
 
             return result
         except grpc.RpcError as e:
             print(f"[gRPC Client Error] {e.code()} - {e.details()}")
-            return []
+            raise

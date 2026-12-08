@@ -3,7 +3,7 @@
 
 from typing import Optional, List
 
-from app.models import Notification
+from shared.models import Notification
 from app.repositories.notification import NotificationRepository
 from app.schemas.notification import NotificationCreate
 

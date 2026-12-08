@@ -4,7 +4,7 @@ from typing import Optional, List, Tuple, Dict, Any
 
 from sqlalchemy import select, and_
 from sqlalchemy.orm import Session, selectinload, joinedload
-from app.models import ( Role, User, Restaurant, Cuisine, TableType,Place, RestaurantStatus, TableLocation,
+from shared.models import ( Role, User, Restaurant, Cuisine, TableType,Place, RestaurantStatus, TableLocation,
                      Booking, BookingStatus, Notification, NotificationType,)
 def create_role(session: Session, code: str, name: str) -> Role:
     role = Role(code=code, name=name)

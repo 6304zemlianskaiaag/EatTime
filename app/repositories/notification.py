@@ -2,7 +2,7 @@ from typing import Optional, List
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.models import Notification, NotificationType
+from shared.models import Notification, NotificationType
 from app.schemas.notification import NotificationCreate
 
 

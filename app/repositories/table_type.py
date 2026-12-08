@@ -5,7 +5,7 @@ from typing import Optional, List
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.models import TableType, TableLocation
+from shared.models import TableType, TableLocation
 from app.schemas.table_type import TableTypeCreate
 
 

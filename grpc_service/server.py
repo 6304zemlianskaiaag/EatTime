@@ -1,15 +1,16 @@
-# app/grpc_service/server.py
+# grpc_service/server.py
 import grpc
+import os
 from concurrent import futures
 from datetime import datetime
 from sqlalchemy import select, and_
 import time
 
-from app.db import SessionLocal
-from app.models import Place, TableType, Booking, BookingStatus
+from shared.db import SessionLocal
+from shared.models import Place, TableType, Booking, BookingStatus
 
-from app.grpc_service.generated import slots_pb2
-from app.grpc_service.generated import slots_pb2_grpc
+from shared.proto import slots_pb2
+from shared.proto import slots_pb2_grpc
 
 
 class SlotFinderServicer(slots_pb2_grpc.SlotFinderServicer):
@@ -25,8 +26,14 @@ class SlotFinderServicer(slots_pb2_grpc.SlotFinderServicer):
 
         session = SessionLocal()
         try:
-            start = datetime.fromisoformat(request.desired_start)
-            end = datetime.fromisoformat(request.desired_end)
+            try:
+                start = datetime.fromisoformat(request.desired_start)
+                end = datetime.fromisoformat(request.desired_end)
+            except ValueError:
+                context.abort(grpc.StatusCode.INVALID_ARGUMENT, "Invalid ISO datetime")
+
+            if end <= start or request.guests_count <= 0:
+                context.abort(grpc.StatusCode.INVALID_ARGUMENT, "Invalid time interval or guests count")
 
             # (seats >= guests)
             places = session.scalars(
@@ -67,8 +74,11 @@ class SlotFinderServicer(slots_pb2_grpc.SlotFinderServicer):
 def serve():
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
     slots_pb2_grpc.add_SlotFinderServicer_to_server(SlotFinderServicer(), server)
-    server.add_insecure_port('[::]:50051')
-    print("gRPC Server запущен на порту 50051")
+    host = os.getenv("GRPC_HOST", "0.0.0.0")
+    port = os.getenv("GRPC_PORT", "50051")
+    if not server.add_insecure_port(f"{host}:{port}"):
+        raise RuntimeError("Cannot bind gRPC port")
+    print(f"gRPC Server запущен на {host}:{port}")
     server.start()
     server.wait_for_termination()
 

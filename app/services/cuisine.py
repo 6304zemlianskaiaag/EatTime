@@ -3,7 +3,7 @@
 
 from typing import Optional, List
 
-from app.models import Cuisine
+from shared.models import Cuisine
 from app.repositories.cuisine import CuisineRepository
 from app.schemas.cuisine import CuisineCreate
 

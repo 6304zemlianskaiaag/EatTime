@@ -1,7 +1,7 @@
 
 from typing import Optional, List
 
-from app.models import User
+from shared.models import User
 from app.repositories.user import UserRepository
 from app.schemas.user import UserCreate, UserUpdate
 from app.security import hash_password

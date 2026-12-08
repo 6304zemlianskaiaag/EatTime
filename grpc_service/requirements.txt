@@ -1,0 +1,4 @@
+SQLAlchemy>=2.0.35,<2.1
+psycopg2-binary>=2.9.10,<3
+grpcio>=1.80.0,<2
+protobuf>=6.31.1,<7

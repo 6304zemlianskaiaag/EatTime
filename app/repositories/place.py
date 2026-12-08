@@ -5,7 +5,7 @@ from typing import Optional, List
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.models import Place
+from shared.models import Place
 from app.schemas.place import PlaceCreate, PlaceUpdate
 
 

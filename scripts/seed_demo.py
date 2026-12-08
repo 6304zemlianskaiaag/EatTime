@@ -1,15 +1,19 @@
 from datetime import datetime, time, timedelta
 from decimal import Decimal
 
-from app.db import engine, SessionLocal
-from app.models import (Base, Role, User, Restaurant, Cuisine, TableType, Place, Booking, Notification,
+from shared.db import engine, SessionLocal
+from sqlalchemy import select, func
+from app.security import hash_password
+from shared.models import (Base, Role, User, Restaurant, Cuisine, TableType, Place, Booking, Notification,
     RestaurantStatus, BookingStatus, NotificationType, TableLocation, restaurant_admin, restaurant_cuisine,)
 
 def seed():
-    Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
 
     with SessionLocal() as session:
+        if any(session.scalar(select(func.count()).select_from(table)) for table in Base.metadata.sorted_tables):
+            print("Seed skipped: database already contains data")
+            return
         roles = [
             Role(code="guest", name="Гость"),
             Role(code="restaurant_admin", name="Администратор ресторана"),
@@ -23,35 +27,35 @@ def seed():
         users = [
             User(
                 email="ivan@example.com",
-                password_hash="hash_ivan",
+                password_hash=hash_password("EatTimeDemo123!"),
                 full_name="Иван Иванов",
                 phone="+79990000001",
                 role_id=guest_role.id,
             ),
             User(
                 email="maria@example.com",
-                password_hash="hash_maria",
+                password_hash=hash_password("EatTimeDemo123!"),
                 full_name="Мария Петрова",
                 phone="+79990000002",
                 role_id=guest_role.id,
             ),
             User(
                 email="admin@lapiazza.ru",
-                password_hash="hash_admin1",
+                password_hash=hash_password("EatTimeDemo123!"),
                 full_name="Пётр Сидоров",
                 phone="+79990000003",
                 role_id=rest_admin_role.id,
             ),
             User(
                 email="admin@sushi.ru",
-                password_hash="hash_admin2",
+                password_hash=hash_password("EatTimeDemo123!"),
                 full_name="Анна Кузнецова",
                 phone="+79990000004",
                 role_id=rest_admin_role.id,
             ),
             User(
                 email="platform@booking.ru",
-                password_hash="hash_platform",
+                password_hash=hash_password("EatTimeDemo123!"),
                 full_name="Сергей Модератов",
                 phone="+79990000005",
                 role_id=platform_admin_role.id,

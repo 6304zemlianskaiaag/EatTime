@@ -1,0 +1,2 @@
+aio-pika>=9.4,<10
+websockets>=14.2,<17

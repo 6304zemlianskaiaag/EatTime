@@ -7,7 +7,7 @@ from typing import List
 from app.dependencies import get_notification_service, get_current_user
 from app.services.notification import NotificationService
 from app.schemas.notification import NotificationCreate, NotificationRead
-from app.models import User
+from shared.models import User
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 

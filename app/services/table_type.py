@@ -3,7 +3,7 @@
 
 from typing import Optional, List
 
-from app.models import TableType
+from shared.models import TableType
 from app.repositories.table_type import TableTypeRepository
 from app.schemas.table_type import TableTypeCreate
 

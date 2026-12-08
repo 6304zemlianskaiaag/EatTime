@@ -3,7 +3,7 @@
 
 from typing import Optional, List
 
-from app.models import Place
+from shared.models import Place
 from app.repositories.place import PlaceRepository
 from app.schemas.place import PlaceCreate, PlaceUpdate
 

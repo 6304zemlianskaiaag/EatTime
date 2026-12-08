@@ -5,7 +5,7 @@ from typing import Optional, List
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.models import Cuisine
+from shared.models import Cuisine
 from app.schemas.cuisine import CuisineCreate
 
 

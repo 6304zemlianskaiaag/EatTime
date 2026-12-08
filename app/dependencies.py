@@ -4,11 +4,11 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError
 
-from app.db import SessionLocal
+from shared.db import SessionLocal
 from app.repositories.user import UserRepository
 from app.services.user import UserService
 from app.security import decode_token
-from app.models import User
+from shared.models import User
 
 from app.repositories.restaurant import RestaurantRepository
 from app.services.restaurant import RestaurantService

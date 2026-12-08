@@ -1,8 +1,9 @@
+import os
 from datetime import datetime, timedelta
 from passlib.context import CryptContext
 from jose import jwt
 
-SECRET_KEY = "change-me-to-random-secret-in-production"
+SECRET_KEY = os.getenv("JWT_SECRET_KEY", "local-demo-only-change-me")
 ALGORITHM = "HS256" #Hash-based Message Authentication Code и Secure Hash Algorithm 256 бит
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
@@ -14,7 +15,10 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(plain, hashed)
+    try:
+        return pwd_context.verify(plain, hashed)
+    except (ValueError, TypeError):
+        return False
 
 
 def create_access_token(data: dict) -> str:

@@ -2,7 +2,7 @@ from typing import Optional, List
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.models import User
+from shared.models import User
 from app.schemas.user import UserCreate, UserUpdate
 
 class UserRepository:

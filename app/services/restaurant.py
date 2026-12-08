@@ -3,7 +3,7 @@
 
 from typing import Optional, List
 
-from app.models import Restaurant
+from shared.models import Restaurant
 from app.repositories.restaurant import RestaurantRepository
 from app.schemas.restaurant import RestaurantCreate, RestaurantUpdate
 

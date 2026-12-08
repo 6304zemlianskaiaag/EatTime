@@ -5,7 +5,7 @@ from typing import Optional, List
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.models import Role
+from shared.models import Role
 from app.schemas.role import RoleCreate
 
 

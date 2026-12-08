@@ -2,7 +2,7 @@ from typing import Optional, List
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.models import Restaurant
+from shared.models import Restaurant
 from app.schemas.restaurant import RestaurantCreate, RestaurantUpdate
 class RestaurantRepository:
 

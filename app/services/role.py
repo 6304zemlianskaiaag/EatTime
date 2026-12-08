@@ -3,7 +3,7 @@
 
 from typing import Optional, List
 
-from app.models import Role
+from shared.models import Role
 from app.repositories.role import RoleRepository
 from app.schemas.role import RoleCreate
 

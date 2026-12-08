@@ -2,8 +2,8 @@ from datetime import datetime, time, timedelta
 from decimal import Decimal
 from sqlalchemy import select, func
 
-from app.db import SessionLocal
-from app.models import (Role, User, Restaurant, Cuisine, TableType, Place, Booking, Notification,
+from shared.db import SessionLocal
+from shared.models import (Role, User, Restaurant, Cuisine, TableType, Place, Booking, Notification,
     RestaurantStatus, BookingStatus, NotificationType, TableLocation, )
 import app.crud as c1
 

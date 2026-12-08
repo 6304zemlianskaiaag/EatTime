@@ -1,9 +1,10 @@
 # ws_client.py
 import asyncio
+import os
 import websockets
 
 async def listen():
-    uri = "ws://localhost:8765"
+    uri = os.getenv("WS_URL", "ws://127.0.0.1:8765")
     print(f"Подключение к {uri}...")
 
     async with websockets.connect(uri) as websocket:
