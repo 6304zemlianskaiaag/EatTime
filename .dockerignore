@@ -1,0 +1,13 @@
+.git
+.venv
+venv
+**/__pycache__
+**/*.pyc
+.env
+.env.*
+*.zip
+*.log
+*.sql
+*.dump
+.idea
+.pytest_cache
